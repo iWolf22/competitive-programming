@@ -1,42 +1,25 @@
+import math
 from collections import defaultdict, deque
 
 N, M = list(map(int, input().split()))
 
-E = []
+graph = defaultdict(lambda: defaultdict(set))
+edges = set()
 
-for i in range(M):
-    E.append(input().split())
-    E[i][0], E[i][1] = int(E[i][0]), int(E[i][1])
+for _ in range(M):
+    a, b, c = input().split()
+    a, b = int(a), int(b)
 
-G = defaultdict(set)
+    graph[a][c].add(b)
+    graph[b][c].add(a)
 
-for i in range(M):
-    a, b = E[i][0], E[i][1]
-    G[(a, b)].add((b, a))
-    G[(b, a)].add((a, b))
-    G[(a, a)].add((b, b))
-    G[(b, b)].add((a, a))
+    edges.add((a, b))
+    edges.add((b, a))
 
-for i in range(M - 1):
-    for j in range(i + 1, M):
-        if E[i][2] == E[j][2]:
-            G[(E[i][0], E[j][0])].add((E[i][1], E[j][1]))
-            G[(E[i][1], E[j][1])].add((E[i][0], E[j][0]))
-            G[(E[j][0], E[i][0])].add((E[j][1], E[i][1]))
-            G[(E[j][1], E[i][1])].add((E[j][0], E[i][0]))
-
-            G[(E[i][0], E[j][1])].add((E[i][1], E[j][0]))
-            G[(E[i][1], E[j][0])].add((E[i][0], E[j][1]))
-            G[(E[j][1], E[i][0])].add((E[j][0], E[i][1]))
-            G[(E[j][0], E[i][1])].add((E[j][1], E[i][0]))
-
-
-E = {(a, b) for a, b, _ in E}
-
-def reached_palindrome(n):
-    if n[0] == n[1]:
+def reached_palindrome(node):
+    if node[0] == node[1]:
         return 0
-    elif n in E or (n[1], n[0]) in E:
+    elif node in edges:
         return 1
     else:
         return None
@@ -47,24 +30,32 @@ def bfs():
     if res != None:
         return res
 
-    
-    Q = deque([start])
-    V = {start}
+    q = deque([start])
+    v = {start}
 
     c = 0
 
-    while Q:
+    while q:
         c += 2
-        for _ in range(len(Q)):
-            f = Q.popleft()
-            for n in G[f]:
-                if n not in V:
-                    res = reached_palindrome(n)
-                    if res != None:
-                        return c + res
+        level_min = math.inf
+        for _ in range(len(q)):
+            v1, v2 = q.popleft()
+            for k1 in graph[v1]:
+                for k2 in graph[v2]:
+                    if k1 == k2:
+                        for n1 in graph[v1][k1]:
+                            for n2 in graph[v2][k2]:
+                                next = (n1, n2)
 
-                    V.add(n)
-                    Q.append(n)
+                                if next not in v:
+                                    res = reached_palindrome(next)
+                                    if res is not None:
+                                        level_min = min(level_min, c + res)
+                                    else:
+                                        v.add(next)
+                                        q.append(next)
+        if level_min != math.inf:
+            return level_min
     return -1
 
 print(bfs())
