@@ -40,20 +40,19 @@ def bfs():
         level_min = math.inf
         for _ in range(len(q)):
             v1, v2 = q.popleft()
-            for k1 in graph[v1]:
-                for k2 in graph[v2]:
-                    if k1 == k2:
-                        for n1 in graph[v1][k1]:
-                            for n2 in graph[v2][k2]:
-                                next = (n1, n2)
+            for k in graph[v1]:
+                if k in graph[v2]:
+                    for n1 in graph[v1][k]:
+                        for n2 in graph[v2][k]:
+                            next = (n1, n2)
 
-                                if next not in v:
-                                    res = reached_palindrome(next)
-                                    if res is not None:
-                                        level_min = min(level_min, c + res)
-                                    else:
-                                        v.add(next)
-                                        q.append(next)
+                            if next not in v:
+                                res = reached_palindrome(next)
+                                if res is not None:
+                                    level_min = min(level_min, c + res)
+                                else:
+                                    v.add(next)
+                                    q.append(next)
         if level_min != math.inf:
             return level_min
     return -1
