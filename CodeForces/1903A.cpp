@@ -4,6 +4,7 @@
  * Rating: 800
  * Tags: brute force, greedy, sortings
  */
+
 #include <iostream>
 
 using namespace std;
